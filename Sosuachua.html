@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<title>Sổ sửa chữa điện thoại</title>
+<style>
+:root{--orange:#ff6500;--ink:#17191b;--muted:#73777d;--line:#e2e4e7;--bg:#f2f3f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#191b1e}
+header{background:radial-gradient(circle at 90% 0,#45200d 0,transparent 45%),#111315;color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 18px;position:sticky;top:0;z-index:5}
+.brand{font-size:12px;letter-spacing:2px;color:var(--orange);font-weight:800;text-align:center}.top{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.top h1{font-size:20px;margin:0}.top button{background:#292c30;color:white;border:1px solid #444;border-radius:12px;padding:9px 12px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#111315}nav button{white-space:nowrap;border:1px solid #393c40;background:#1d2023;color:#eee;border-radius:22px;padding:10px 14px;font-weight:650}nav button.active{background:var(--orange);border-color:var(--orange)}
+main{max-width:760px;margin:auto;padding:14px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 4px 16px #00000008}.panel h2{font-size:20px;margin:0 0 16px}.section{font-weight:800;margin:18px 0 10px}.field{margin:11px 0;position:relative}.field label{display:block;font-size:13px;color:#666;margin:0 0 6px}.field input,.field textarea,.field select{width:100%;border:1px solid #d6d9dd;border-radius:11px;padding:13px;font:16px inherit;background:white;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border:2px solid var(--orange);padding:12px}.field textarea{min-height:76px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{background:var(--orange);color:white;border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:800;width:100%;margin-top:10px}.secondary{background:#25282b;color:white;border:0;border-radius:10px;padding:11px 14px}.danger{background:#fff0eb;color:#bd3d00;border:1px solid #ffd0bd;border-radius:10px;padding:9px 12px}.suggest{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #ddd;border-radius:12px;box-shadow:0 8px 24px #0002;z-index:4;max-height:220px;overflow:auto}.suggest button{display:block;width:100%;text-align:left;background:white;border:0;border-bottom:1px solid #eee;padding:12px}.suggest small{display:block;color:#777;margin-top:4px}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#fff7f1;border:1px solid #ffe0cf;border-radius:14px;padding:14px}.stat b{display:block;font-size:21px;color:#df5700;margin-top:5px}.ticket{border:1px solid #e3e5e8;border-radius:13px;padding:13px;margin:10px 0}.ticket strong{font-size:16px}.ticket p{margin:6px 0;color:#686d73;font-size:14px}.pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#fff0e6;color:#c84e00;font-size:12px;font-weight:700}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:13px}.empty{text-align:center;color:#888;padding:22px}.hint{font-size:12px;color:#777;line-height:1.5}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#202326;color:white;padding:12px 18px;border-radius:24px;z-index:20;display:none;max-width:90%;text-align:center}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">SỔ SỬA CHỮA ĐIỆN THOẠI</div>
+ <div class="top"><h1>Quản lý cửa hàng</h1><button onclick="backupData()">Sao lưu</button></div>
+</header>
+<nav>
+ <button class="active" data-tab="intake">Tiếp nhận máy</button>
+ <button data-tab="tickets">Sổ sửa chữa</button>
+ <button data-tab="customers">Khách hàng</button>
+ <button data-tab="finance">Thu chi</button>
+ <button data-tab="warranty">Bảo hành</button>
+</nav>
+<main>
+<section id="intake" class="view">
+ <div class="panel">
+  <h2>Tiếp nhận máy</h2>
+  <form id="repairForm">
+   <div class="section">Khách hàng</div>
+   <div class="field"><label>Số điện thoại *</label><input id="phone" inputmode="tel" placeholder="Nhập số điện thoại" required autocomplete="tel"><div id="customerSuggest" class="suggest hidden"></div></div>
+   <div class="field"><label>Tên khách hàng *</label><input id="customer" placeholder="Họ và tên khách hàng" required></div>
+   <div class="field"><label>Địa chỉ</label><input id="address" placeholder="Địa chỉ khách hàng"></div>
+   <div class="div"></div>
+   <div class="section">Thông tin máy</div>
+   <div class="field"><label>Hãng / model *</label><input id="model" placeholder="Ví dụ: iPhone 13 Pro Max" required></div>
+   <div class="grid">
+    <div class="field"><label>IMEI / Số sê-ri</label><input id="imei" placeholder="IMEI hoặc serial"></div>
+    <div class="field"><label>Màu máy</label><input id="color" placeholder="Ví dụ: Xanh"></div>
+   </div>
+   <div class="field"><label>Mật khẩu màn hình (nếu khách đồng ý cung cấp)</label><input id="passcode" placeholder="Không bắt buộc"></div>
+   <div class="field"><label>Tình trạng / lỗi khách báo *</label><textarea id="issue" placeholder="Mô tả lỗi máy, tình trạng ngoại hình..." required></textarea></div>
+   <div class="grid">
+    <div class="field"><label>Phụ kiện đi kèm</label><input id="accessories" placeholder="Sạc, ốp..."></div>
+    <div class="field"><label>Ngày hẹn trả</label><input id="due" type="date"></div>
+   </div>
+   <div class="section">Thông tin sửa chữa</div>
+   <div class="field"><label>Dự kiến sửa / linh kiện</label><input id="repair" placeholder="Ví dụ: thay pin, ép kính..."></div>
+   <div class="grid">
+    <div class="field"><label>Giá báo khách (đ)</label><input id="price" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label>Tiền cọc (đ)</label><input id="deposit" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+   </div>
+   <div class="field"><label>Ghi chú nội bộ</label><textarea id="note" placeholder="Ghi chú thêm..."></textarea></div>
+   <button class="primary" type="submit">Lưu phiếu tiếp nhận</button>
+   <p class="hint">Dữ liệu được lưu trên trình duyệt của iPhone này. Hãy sao lưu định kỳ để tránh mất dữ liệu khi xóa lịch sử Safari.</p>
+  </form>
+ </div>
+</section>
+<section id="tickets" class="view hidden"><div class="panel"><h2>Sổ sửa chữa</h2><div class="field"><label>Tìm theo tên, số điện thoại, model hoặc mã phiếu</label><input id="ticketSearch" placeholder="Nhập từ khóa..."></div><div id="ticketList"></div></div></section>
+<section id="customers" class="view hidden"><div class="panel"><h2>Khách hàng cũ</h2><div class="field"><label>Tìm khách hàng</label><input id="customerSearch" placeholder="Tên hoặc số điện thoại"></div><div id="customerList"></div></div></section>
+<section id="finance" class="view hidden">
+ <div class="panel"><h2>Thu chi cửa hàng</h2><div class="stats" id="stats"></div></div>
+ <div class="panel"><h2>Thêm khoản thu / chi</h2><form id="moneyForm"><div class="grid"><div class="field"><label>Loại</label><select id="moneyType"><option value="in">Thu</option><option value="out">Chi</option></select></div><div class="field"><label>Số tiền (đ)</label><input id="moneyAmount" type="number" min="1" required></div></div><div class="field"><label>Nội dung</label><input id="moneyDesc" placeholder="Ví dụ: tiền sửa máy, mua linh kiện" required></div><button class="primary">Lưu khoản thu chi</button></form><div id="moneyList"></div></div>
+</section>
+<section id="warranty" class="view hidden"><div class="panel"><h2>Tra cứu bảo hành</h2><div class="field"><label>Tìm số điện thoại / mã phiếu / IMEI</label><input id="warrantySearch" placeholder="Nhập thông tin cần tìm"></div><div id="warrantyList"></div></div></section>
+</main>
+<div id="toast" class="toast"></div>
+<script>
+const KEY='phone_repair_book_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"tickets":[],"money":[]}');
+let editing=null;
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+const money=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const toast=m=>{let t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2300)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));renderAll()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function clearForm(){ $('repairForm').reset();editing=null;document.querySelector('#repairForm .primary').textContent='Lưu phiếu tiếp nhận';}
+$('phone').addEventListener('input',()=>{
+ const q=val('phone');const found=db.tickets.filter(t=>t.phone.includes(q)&&q.length>=3);
+ const box=$('customerSuggest');box.innerHTML='';box.classList.toggle('hidden',!found.length);
+ [...new Map(found.map(t=>[t.phone,t])).values()].slice(0,5).forEach(t=>{let b=document.createElement('button');b.innerHTML='<b>'+esc(t.customer)+'</b> '+esc(t.phone)+'<small>'+esc(t.model)+' · '+esc(t.date)+'</small>';b.onclick=()=>{ $('phone').value=t.phone;$('customer').value=t.customer;$('address').value=t.address||'';box.classList.add('hidden');};box.appendChild(b)});
+});
+$('repairForm').onsubmit=e=>{e.preventDefault();let t={id:editing||('SC'+Date.now().toString().slice(-8)),date:new Date().toLocaleDateString('vi-VN'),phone:val('phone'),customer:val('customer'),address:val('address'),model:val('model'),imei:val('imei'),color:val('color'),passcode:val('passcode'),issue:val('issue'),accessories:val('accessories'),due:val('due'),repair:val('repair'),price:+val('price'),deposit:+val('deposit'),note:val('note'),status:'Đã tiếp nhận',warrantyUntil:''};if(editing){let i=db.tickets.findIndex(x=>x.id===editing);db.tickets[i]={...db.tickets[i],...t}}else db.tickets.unshift(t);save();clearForm();toast('Đã lưu phiếu sửa chữa');tab('tickets')};
+function ticketCard(t){return `<div class="ticket"><strong>${esc(t.customer)} · ${esc(t.model)}</strong><p>Mã: ${esc(t.id)} · ${esc(t.phone)}</p><p>Lỗi: ${esc(t.issue)}</p><p>Ngày nhận: ${esc(t.date)} ${t.due?'· Hẹn trả: '+esc(t.due):''}</p><p>Giá báo: <b>${money(t.price)}</b> · Cọc: ${money(t.deposit)}</p><span class="pill">${esc(t.status)}</span><div class="actions"><button class="secondary" onclick="changeStatus('${t.id}')">Đổi trạng thái</button><button class="secondary" onclick="editTicket('${t.id}')">Sửa phiếu</button><button class="secondary" onclick="printTicket('${t.id}')">In phiếu</button><button class="danger" onclick="deleteTicket('${t.id}')">Xóa</button></div></div>`}
+function renderTickets(){let q=val('ticketSearch').toLowerCase();let arr=db.tickets.filter(t=>[t.id,t.customer,t.phone,t.model,t.imei].join(' ').toLowerCase().includes(q));$('ticketList').innerHTML=arr.length?arr.map(ticketCard).join(''):'<div class="empty">Chưa có phiếu sửa chữa</div>'}
+function changeStatus(id){let t=db.tickets.find(x=>x.id===id);let states=['Đã tiếp nhận','Đang kiểm tra','Đang sửa chữa','Chờ linh kiện','Đã sửa xong','Đã trả máy','Bảo hành'];let n=prompt('Nhập trạng thái mới:\n'+states.join(' / '),t.status);if(n){t.status=n;if(n==='Đã trả máy'&&!t.warrantyUntil){let d=new Date();d.setDate(d.getDate()+30);t.warrantyUntil=d.toISOString().slice(0,10)}save();renderAll()}}
+function editTicket(id){let t=db.tickets.find(x=>x.id===id);editing=id;['phone','customer','address','model','imei','color','passcode','issue','accessories','due','repair','price','deposit','note'].forEach(k=>$(k).value=t[k]??'');document.querySelector('#repairForm .primary').textContent='Cập nhật phiếu';tab('intake');window.scrollTo(0,0)}
+function deleteTicket(id){if(confirm('Xóa phiếu này?')){db.tickets=db.tickets.filter(t=>t.id!==id);save();renderAll()}}
+function printTicket(id){let t=db.tickets.find(x=>x.id===id);let w=window.open('','_blank');if(!w){toast('Safari đang chặn cửa sổ in');return}w.document.write(`<html><meta charset="utf-8"><title>Phiếu ${esc(t.id)}</title><body style="font:16px Arial;padding:24px"><h2>PHIẾU TIẾP NHẬN SỬA CHỮA</h2><p>Mã phiếu: ${esc(t.id)}</p><p>Khách hàng: ${esc(t.customer)} - ${esc(t.phone)}</p><p>Máy: ${esc(t.model)} - IMEI: ${esc(t.imei)}</p><p>Tình trạng: ${esc(t.issue)}</p><p>Dự kiến sửa: ${esc(t.repair)}</p><p>Giá báo: ${money(t.price)} - Cọc: ${money(t.deposit)}</p><p>Ngày nhận: ${esc(t.date)} - Hẹn trả: ${esc(t.due)}</p><p>Khách ký: ____________________</p><script>window.print()<\/script></body></html>`);w.document.close()}
+$('ticketSearch').oninput=renderTickets;
+function renderCustomers(){let q=val('customerSearch').toLowerCase();let groups={};db.tickets.forEach(t=>{if([t.customer,t.phone].join(' ').toLowerCase().includes(q)){groups[t.phone]??=[];groups[t.phone].push(t)}});let keys=Object.keys(groups);$('customerList').innerHTML=keys.length?keys.map(p=>{let a=groups[p],t=a[0];return `<div class="ticket"><strong>${esc(t.customer)}</strong><p>${esc(p)} · ${a.length} lần sửa gần đây</p><p>Lần gần nhất: ${esc(a[0].date)} · ${esc(a[0].model)}</p><details><summary>Xem lịch sử sửa chữa</summary>${a.map(x=>`<p>${esc(x.date)} · ${esc(x.model)} · ${esc(x.issue)} · ${esc(x.status)}</p>`).join('')}</details></div>`}).join(''):'<div class="empty">Chưa tìm thấy khách hàng</div>'}
+$('customerSearch').oninput=renderCustomers;
+$('moneyForm').onsubmit=e=>{e.preventDefault();db.money.unshift({type:val('moneyType'),amount:+val('moneyAmount'),desc:val('moneyDesc'),date:new Date().toLocaleDateString('vi-VN')});save();e.target.reset();renderAll();toast('Đã lưu khoản thu chi')};
+function renderFinance(){let inc=db.money.filter(x=>x.type==='in').reduce((s,x)=>s+x.amount,0)+db.tickets.reduce((s,t)=>s+t.deposit,0);let out=db.money.filter(x=>x.type==='out').reduce((s,x)=>s+x.amount,0);$('stats').innerHTML=`<div class="stat">Tổng thu<b>${money(inc)}</b></div><div class="stat">Tổng chi<b>${money(out)}</b></div><div class="stat">Chênh lệch<b>${money(inc-out)}</b></div><div class="stat">Phiếu sửa<b>${db.tickets.length}</b></div>`;$('moneyList').innerHTML=db.money.map((x,i)=>`<div class="ticket">${x.type==='in'?'🟢 Thu':'🔴 Chi'} · <b>${money(x.amount)}</b><p>${esc(x.desc)} · ${esc(x.date)}</p><button class="danger" onclick="deleteMoney(${i})">Xóa</button></div>`).join('')}
+function deleteMoney(i){if(confirm('Xóa khoản này?')){db.money.splice(i,1);save();renderAll()}}
+$('warrantySearch').oninput=()=>{let q=val('warrantySearch').toLowerCase();let a=db.tickets.filter(t=>[t.phone,t.id,t.imei,t.customer].join(' ').toLowerCase().includes(q));$('warrantyList').innerHTML=q?(a.map(t=>`<div class="ticket"><b>${esc(t.customer)} · ${esc(t.model)}</b><p>${esc(t.id)} · ${esc(t.phone)}</p><p>Trạng thái: ${esc(t.status)}</p><p>Bảo hành đến: ${esc(t.warrantyUntil||'Chưa thiết lập')}</p></div>`).join('')||'<div class="empty">Không tìm thấy</div>'):'<div class="empty">Nhập thông tin để tra cứu</div>'};
+function renderAll(){renderTickets();renderCustomers();renderFinance()}
+function backupData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao-luu-so-sua-chua.json';a.click();URL.revokeObjectURL(a.href)}
+renderAll();
+</script>
+</body></html>
